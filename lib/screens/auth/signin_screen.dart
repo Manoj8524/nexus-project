@@ -49,13 +49,13 @@ class _SignInScreenState extends State<SignInScreen> {
                           child: CircleAvatar(
                             radius: 28,
                             backgroundColor: AppColors.primaryGreen.withOpacity(0.1),
-                            child: const Icon(Icons.account_balance_wallet_rounded, color: AppColors.primaryGreen, size: 28),
+                            child: const Icon(Icons.diamond_rounded, color: AppColors.primaryGreen, size: 28),
                           ),
                         ),
                         const SizedBox(height: 20),
                         Center(
                           child: Text(
-                            'SignIn to Nexus',
+                            'SignIn to Local Gems',
                             style: GoogleFonts.poppins(
                               fontSize: 22,
                               fontWeight: FontWeight.bold,

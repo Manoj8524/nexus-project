@@ -1,7 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:fl_chart/fl_chart.dart';
 import '../../constants/app_colors.dart';
-import '../../main.dart'; // To access themeNotifier
+import '../../main.dart';
+import '../../data/mock_data.dart';
+import '../../models/business.dart';
+import '../business/business_search_screen.dart';
+import '../business/favorites_screen.dart';
+import '../deals/hot_deals_screen.dart';
+import '../auth/signin_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -106,10 +113,41 @@ class _DashboardScreenState extends State<DashboardScreen> {
           const SizedBox(width: 12),
           _buildActionIcon(Icons.notifications_none_rounded, isDark: isDark),
           const SizedBox(width: 16),
-          const CircleAvatar(
-            radius: 16,
-            backgroundColor: AppColors.primaryGreen,
-            child: Icon(Icons.person, color: Colors.white, size: 18),
+          PopupMenuButton<String>(
+            offset: const Offset(0, 50),
+            onSelected: (value) {
+              if (value == 'logout') {
+                Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => const SignInScreen()));
+              }
+            },
+            itemBuilder: (context) => [
+              PopupMenuItem(
+                enabled: false,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Manoj Kumar', style: GoogleFonts.poppins(fontWeight: FontWeight.bold, fontSize: 14, color: isDark ? Colors.white : AppColors.lightTextPrimary)),
+                    Text('manoj@example.com', style: GoogleFonts.poppins(fontSize: 12, color: isDark ? Colors.white54 : AppColors.lightTextSecondary)),
+                  ],
+                ),
+              ),
+              const PopupMenuDivider(),
+              PopupMenuItem(
+                value: 'logout',
+                child: Row(
+                  children: [
+                    const Icon(Icons.logout_rounded, size: 18, color: Colors.redAccent),
+                    const SizedBox(width: 12),
+                    Text('Logout', style: GoogleFonts.poppins(fontSize: 14, color: Colors.redAccent)),
+                  ],
+                ),
+              ),
+            ],
+            child: const CircleAvatar(
+              radius: 16,
+              backgroundColor: AppColors.primaryGreen,
+              child: Icon(Icons.person, color: Colors.white, size: 18),
+            ),
           ),
         ],
       ),
@@ -136,7 +174,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final showFull = _isSidebarOpen || forceShow;
     
     return Container(
-      color: isDark ? AppColors.darkSidebar : AppColors.lightSidebar,
+      decoration: BoxDecoration(
+        color: isDark ? const Color(0xFF1E293B) : Colors.white,
+        borderRadius: forceShow ? null : const BorderRadius.horizontal(right: Radius.circular(30)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 20,
+            offset: const Offset(5, 0),
+          ),
+        ],
+      ),
       child: Column(
         children: [
           const SizedBox(height: 30),
@@ -146,19 +194,28 @@ class _DashboardScreenState extends State<DashboardScreen> {
               mainAxisAlignment: showFull ? MainAxisAlignment.start : MainAxisAlignment.center,
               children: [
                 Container(
-                  padding: const EdgeInsets.all(8),
+                  padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: AppColors.primaryGreen.withOpacity(0.15),
-                    borderRadius: BorderRadius.circular(12),
+                    gradient: const LinearGradient(
+                      colors: [AppColors.primaryGreen, AppColors.accentGreen],
+                    ),
+                    borderRadius: BorderRadius.circular(14),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppColors.primaryGreen.withOpacity(0.3),
+                        blurRadius: 10,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
                   ),
-                  child: const Icon(Icons.account_balance_wallet_rounded, color: AppColors.primaryGreen, size: 24),
+                  child: const Icon(Icons.diamond_rounded, color: Colors.white, size: 22),
                 ),
                 if (showFull) ...[
                   const SizedBox(width: 12),
                   Text(
-                    'Nexus',
+                    'Local Gems',
                     style: GoogleFonts.poppins(
-                      fontSize: 20,
+                      fontSize: 18,
                       fontWeight: FontWeight.bold,
                       color: isDark ? Colors.white : AppColors.lightTextPrimary,
                     ),
@@ -173,37 +230,42 @@ class _DashboardScreenState extends State<DashboardScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 14),
               children: [
                 _buildSidebarItem(Icons.grid_view_rounded, 'Dashboard', isActive: true, showFull: showFull, isDark: isDark),
-                _buildSidebarItem(Icons.account_balance_wallet_outlined, 'Accounts', showFull: showFull, isDark: isDark),
-                _buildSidebarItem(Icons.swap_horiz_rounded, 'Transactions', showFull: showFull, isDark: isDark),
-                _buildSidebarItem(Icons.pie_chart_outline_rounded, 'Budgets', showFull: showFull, isDark: isDark),
-                _buildSidebarItem(Icons.trending_up_rounded, 'Investments', showFull: showFull, isDark: isDark),
+                _buildSidebarItem(Icons.search_rounded, 'Search', showFull: showFull, isDark: isDark, onTap: () {
+                  Navigator.push(context, MaterialPageRoute(builder: (context) => const BusinessSearchScreen()));
+                }),
+                _buildSidebarItem(Icons.local_offer_rounded, 'Hot Deals', showFull: showFull, isDark: isDark, onTap: () {
+                  Navigator.push(context, MaterialPageRoute(builder: (context) => const HotDealsScreen()));
+                }),
+                _buildSidebarItem(Icons.favorite_rounded, 'Favorites', showFull: showFull, isDark: isDark, onTap: () {
+                  Navigator.push(context, MaterialPageRoute(builder: (context) => const FavoritesScreen()));
+                }),
                 const SizedBox(height: 20),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 10),
-                  child: Divider(color: isDark ? Colors.white10 : Colors.black12, height: 1),
+                  child: Divider(color: isDark ? Colors.white10 : Colors.black.withOpacity(0.05), height: 1),
                 ),
                 const SizedBox(height: 20),
-                _buildSidebarItem(Icons.settings_outlined, 'Settings', showFull: showFull, isDark: isDark),
-                _buildSidebarItem(Icons.help_outline_rounded, 'Support', showFull: showFull, isDark: isDark),
+                _buildSidebarItem(Icons.settings_rounded, 'Settings', showFull: showFull, isDark: isDark),
               ],
             ),
           ),
-          _buildSidebarFooter(showFull, isDark),
         ],
       ),
     );
   }
 
-  Widget _buildSidebarItem(IconData icon, String label, {bool isActive = false, required bool showFull, required bool isDark}) {
+  Widget _buildSidebarItem(IconData icon, String label, {bool isActive = false, required bool showFull, required bool isDark, VoidCallback? onTap}) {
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 4),
       child: InkWell(
-        onTap: () {},
+        onTap: onTap ?? () {},
         borderRadius: BorderRadius.circular(12),
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 12),
           decoration: BoxDecoration(
-            color: isActive ? AppColors.primaryGreen.withOpacity(0.12) : Colors.transparent,
+            color: isActive 
+                ? (isDark ? Colors.white.withOpacity(0.12) : AppColors.primaryGreen.withOpacity(0.12))
+                : Colors.transparent,
             borderRadius: BorderRadius.circular(12),
           ),
           child: Row(
@@ -211,7 +273,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
             children: [
               Icon(
                 icon, 
-                color: isActive ? AppColors.primaryGreen : (isDark ? Colors.white54 : AppColors.lightTextSecondary), 
+                color: isActive 
+                    ? (isDark ? Colors.white : AppColors.primaryGreen) 
+                    : (isDark ? Colors.white54 : AppColors.lightTextSecondary), 
                 size: 22
               ),
               if (showFull) ...[
@@ -221,7 +285,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   style: GoogleFonts.poppins(
                     fontSize: 14,
                     fontWeight: isActive ? FontWeight.w600 : FontWeight.w500,
-                    color: isActive ? AppColors.primaryGreen : (isDark ? Colors.white70 : AppColors.lightTextPrimary),
+                    color: isActive 
+                        ? (isDark ? Colors.white : AppColors.primaryGreen) 
+                        : (isDark ? Colors.white70 : AppColors.lightTextPrimary),
                   ),
                 ),
               ],
@@ -232,37 +298,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  Widget _buildSidebarFooter(bool showFull, bool isDark) {
-    if (!showFull) return const SizedBox(height: 20);
-    return Container(
-      margin: const EdgeInsets.all(16),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: isDark ? Colors.white.withOpacity(0.04) : Colors.black.withOpacity(0.03),
-        borderRadius: BorderRadius.circular(18),
-      ),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              const Icon(Icons.workspace_premium_rounded, color: Colors.amber, size: 20),
-              const SizedBox(width: 8),
-              Text('Go Premium', style: GoogleFonts.poppins(color: isDark ? Colors.white : AppColors.lightTextPrimary, fontWeight: FontWeight.w600, fontSize: 13)),
-            ],
-          ),
-          const SizedBox(height: 4),
-          Text('Unlock analytics & AI', style: GoogleFonts.poppins(color: isDark ? Colors.white38 : AppColors.lightTextSecondary, fontSize: 11)),
-        ],
-      ),
-    );
-  }
-
   Widget _buildGreeting(bool isDark) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Hey Alex,',
+          'Welcome back,',
           style: GoogleFonts.poppins(
             fontSize: 24,
             fontWeight: FontWeight.bold,
@@ -270,7 +311,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ),
         ),
         Text(
-          "Let's check your financial performance.",
+          "Supporting local businesses fuels our community.",
           style: GoogleFonts.poppins(
             fontSize: 14,
             color: isDark ? Colors.white54 : AppColors.lightTextSecondary,
@@ -293,17 +334,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
           crossAxisCount: crossAxisCount,
           mainAxisSpacing: 16,
           crossAxisSpacing: 16,
-          childAspectRatio: 2.2,
+          childAspectRatio: constraints.maxWidth < 400 ? 1.8 : 2.2,
           children: [
-            _buildStatCard('Total Balance', '\$48,250', Icons.account_balance_wallet_rounded, Colors.blue, '+2.5%', isDark),
-            _buildStatCard('Monthly Savings', '\$1,120', Icons.savings_rounded, Colors.purple, '+8.2%', isDark),
-            _buildStatCard('Investments', '\$12,400', Icons.trending_up_rounded, AppColors.primaryGreen, '+12%', isDark),
-            _buildStatCard('Pending Bills', '\$420', Icons.receipt_long_rounded, Colors.orange, '-5%', isDark),
+            _buildStatCard('Active Deals', '18', Icons.local_offer_rounded, Colors.purple, '+3', isDark),
+            _buildStatCard('Avg Rating', '4.8', Icons.star_rounded, Colors.orange, '+0.2', isDark),
+            _buildStatCard('New Reviews', '24', Icons.rate_review_rounded, AppColors.primaryGreen, '+8', isDark),
           ],
         );
       },
     );
   }
+
 
   Widget _buildStatCard(String title, String amount, IconData icon, Color color, String trend, bool isDark) {
     final bool isPositive = trend.startsWith('+');
@@ -349,41 +390,170 @@ class _DashboardScreenState extends State<DashboardScreen> {
         if (constraints.maxWidth < 1000) {
           return Column(
             children: [
-              _buildModernCard('Weekly Spending', _buildSpendingChart(isDark), isDark),
+              _buildModernCard('Category Distribution', _buildDonutChart(isDark), isDark),
               const SizedBox(height: 20),
-              _buildModernCard('Recent Activity', _buildTransactionList(isDark), isDark),
+              _buildModernCard('Monthly Reviews', _buildBarChart(isDark), isDark),
               const SizedBox(height: 20),
-              _buildModernCard('My Card', _buildCardPreview(isDark), isDark),
+              _buildModernCard('Favorite Business', _buildFavoriteBusiness(isDark), isDark),
+              const SizedBox(height: 20),
+              _buildModernCard('Recent Reviews', _buildPastReviews(isDark), isDark),
             ],
           );
         } else {
-          return Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          return Column(
             children: [
-              Expanded(
-                flex: 2,
-                child: Column(
-                  children: [
-                    _buildModernCard('Weekly Spending', _buildSpendingChart(isDark), isDark),
-                    const SizedBox(height: 20),
-                    _buildModernCard('Recent Activity', _buildTransactionList(isDark), isDark),
-                  ],
-                ),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: _buildModernCard('Category Distribution', _buildDonutChart(isDark), isDark),
+                  ),
+                  const SizedBox(width: 20),
+                  Expanded(
+                    child: _buildModernCard('Monthly Reviews', _buildBarChart(isDark), isDark),
+                  ),
+                ],
               ),
-              const SizedBox(width: 20),
-              Expanded(
-                child: Column(
-                  children: [
-                    _buildModernCard('My Card', _buildCardPreview(isDark), isDark),
-                    const SizedBox(height: 20),
-                    _buildModernCard('Quick Transfer', _buildQuickTransfers(isDark), isDark),
-                  ],
-                ),
+              const SizedBox(height: 20),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: _buildModernCard('Favorite Business', _buildFavoriteBusiness(isDark), isDark),
+                  ),
+                  const SizedBox(width: 20),
+                  Expanded(
+                    child: _buildModernCard('Recent Reviews', _buildPastReviews(isDark), isDark),
+                  ),
+                ],
               ),
             ],
           );
         }
       },
+    );
+  }
+
+  Widget _buildDonutChart(bool isDark) {
+    return SizedBox(
+      height: 200,
+      child: PieChart(
+        PieChartData(
+          sectionsSpace: 0,
+          centerSpaceRadius: 40,
+          sections: [
+            PieChartSectionData(color: Colors.blue, value: 40, title: 'Retail', radius: 50, titleStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.white)),
+            PieChartSectionData(color: AppColors.primaryGreen, value: 30, title: 'Food', radius: 55, titleStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.white)),
+            PieChartSectionData(color: Colors.orange, value: 20, title: 'Service', radius: 45, titleStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.white)),
+            PieChartSectionData(color: Colors.purple, value: 10, title: 'Other', radius: 40, titleStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.white)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildBarChart(bool isDark) {
+    return SizedBox(
+      height: 200,
+      child: BarChart(
+        BarChartData(
+          alignment: BarChartAlignment.spaceAround,
+          maxY: 20,
+          barTouchData: BarTouchData(enabled: false),
+          titlesData: FlTitlesData(
+            show: true,
+            bottomTitles: AxisTitles(
+              sideTitles: SideTitles(
+                showTitles: true,
+                getTitlesWidget: (value, meta) {
+                  const months = ['Jan', 'Feb', 'Mar', 'Apr'];
+                  if (value.toInt() >= 0 && value.toInt() < months.length) {
+                    return Text(months[value.toInt()], style: TextStyle(color: isDark ? Colors.white38 : Colors.black38, fontSize: 10));
+                  }
+                  return const Text('');
+                },
+              ),
+            ),
+            leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+            topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+            rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+          ),
+          gridData: FlGridData(show: false),
+          borderData: FlBorderData(show: false),
+          barGroups: [
+            BarChartGroupData(x: 0, barRods: [BarChartRodData(toY: 8, color: Colors.blue, width: 12, borderRadius: BorderRadius.circular(4))]),
+            BarChartGroupData(x: 1, barRods: [BarChartRodData(toY: 10, color: AppColors.primaryGreen, width: 12, borderRadius: BorderRadius.circular(4))]),
+            BarChartGroupData(x: 2, barRods: [BarChartRodData(toY: 14, color: Colors.orange, width: 12, borderRadius: BorderRadius.circular(4))]),
+            BarChartGroupData(x: 3, barRods: [BarChartRodData(toY: 15, color: Colors.purple, width: 12, borderRadius: BorderRadius.circular(4))]),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildFavoriteBusiness(bool isDark) {
+    final business = MockData.businesses.firstWhere((b) => b.isFavorite, orElse: () => MockData.businesses.first);
+    return Column(
+      children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(15),
+          child: Image.network(
+            business.imageUrl, 
+            height: 120, 
+            width: double.infinity, 
+            fit: BoxFit.cover,
+            errorBuilder: (context, error, stackTrace) => Container(
+              height: 120,
+              width: double.infinity,
+              color: Colors.grey.withOpacity(0.1),
+              child: const Icon(Icons.business_rounded, color: Colors.grey),
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(business.name, style: GoogleFonts.poppins(fontSize: 16, fontWeight: FontWeight.bold, color: isDark ? Colors.white : AppColors.lightTextPrimary)),
+                Text(business.category, style: GoogleFonts.poppins(fontSize: 12, color: isDark ? Colors.white38 : AppColors.lightTextSecondary)),
+              ],
+            ),
+            const Icon(Icons.favorite_rounded, color: Colors.redAccent),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildPastReviews(bool isDark) {
+    return Column(
+      children: [
+        _buildReviewItem("Joe's Pizza", "Great service!", 5, isDark),
+        const Divider(height: 24),
+        _buildReviewItem("Tech Haven", "Fixed my phone fast.", 4, isDark),
+        const Divider(height: 24),
+        _buildReviewItem("Firestone", "Prices are a bit high.", 3, isDark),
+      ],
+    );
+  }
+
+  Widget _buildReviewItem(String name, String comment, int rating, bool isDark) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(name, style: GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w600, color: isDark ? Colors.white : AppColors.lightTextPrimary)),
+            Row(children: List.generate(5, (i) => Icon(Icons.star_rounded, size: 14, color: i < rating ? Colors.orange : Colors.grey.withOpacity(0.3)))),
+          ],
+        ),
+        const SizedBox(height: 4),
+        Text(comment, style: GoogleFonts.poppins(fontSize: 12, color: isDark ? Colors.white54 : AppColors.lightTextSecondary)),
+      ],
     );
   }
 
@@ -409,139 +579,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
           content,
         ],
       ),
-    );
-  }
-
-  Widget _buildSpendingChart(bool isDark) {
-    return SizedBox(
-      height: 160,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: List.generate(7, (index) {
-          final heights = [0.4, 0.7, 0.5, 0.9, 0.6, 0.8, 0.3];
-          return Expanded(
-            child: Column(
-              children: [
-                Expanded(
-                  child: FractionallySizedBox(
-                    heightFactor: heights[index],
-                    widthFactor: 0.5,
-                    child: Container(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: index == 3 
-                              ? [AppColors.primaryGreen, AppColors.accentGreen] 
-                              : [isDark ? Colors.white.withOpacity(0.08) : Colors.black.withOpacity(0.05), isDark ? Colors.white.withOpacity(0.08) : Colors.black.withOpacity(0.05)],
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                        ),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(['M', 'T', 'W', 'T', 'F', 'S', 'S'][index], style: GoogleFonts.poppins(color: isDark ? Colors.white38 : AppColors.lightTextSecondary, fontSize: 11)),
-              ],
-            ),
-          );
-        }),
-      ),
-    );
-  }
-
-  Widget _buildTransactionList(bool isDark) {
-    final activity = [
-      {'name': 'Adobe Inc.', 'date': 'Today', 'amount': '-\$24.99', 'icon': Icons.design_services_rounded, 'color': Colors.redAccent},
-      {'name': 'Salary', 'date': '24 Feb', 'amount': '+\$3,500', 'icon': Icons.payments_rounded, 'color': AppColors.primaryGreen},
-      {'name': 'Starbucks', 'date': '23 Feb', 'amount': '-\$8.50', 'icon': Icons.local_cafe_rounded, 'color': Colors.brown},
-    ];
-
-    return Column(
-      children: activity.map((act) => Padding(
-        padding: const EdgeInsets.only(bottom: 16),
-        child: Row(
-          children: [
-            CircleAvatar(
-              radius: 18,
-              backgroundColor: (act['color'] as Color).withOpacity(0.1),
-              child: Icon(act['icon'] as IconData, color: act['color'] as Color, size: 18),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(act['name'] as String, style: GoogleFonts.poppins(color: isDark ? Colors.white : AppColors.lightTextPrimary, fontWeight: FontWeight.w600, fontSize: 13)),
-                  Text(act['date'] as String, style: GoogleFonts.poppins(color: isDark ? Colors.white38 : AppColors.lightTextSecondary, fontSize: 11)),
-                ],
-              ),
-            ),
-            Text(act['amount'] as String, style: GoogleFonts.poppins(color: (act['amount'] as String).startsWith('+') ? AppColors.primaryGreen : (isDark ? Colors.white : AppColors.lightTextPrimary), fontWeight: FontWeight.bold, fontSize: 13)),
-          ],
-        ),
-      )).toList(),
-    );
-  }
-
-  Widget _buildCardPreview(bool isDark) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(colors: [Color(0xFF0F172A), Color(0xFF334155)]),
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 15, offset: const Offset(0, 8))],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Icon(Icons.wifi_rounded, color: Colors.white, size: 20),
-              Text('Nexus', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
-            ],
-          ),
-          const SizedBox(height: 30),
-          Text('**** **** **** 8820', style: GoogleFonts.poppins(color: Colors.white, fontSize: 16, letterSpacing: 2)),
-          const SizedBox(height: 24),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text('ALEX R.', style: GoogleFonts.poppins(color: Colors.white70, fontSize: 12)),
-              Text('12/26', style: GoogleFonts.poppins(color: Colors.white70, fontSize: 12)),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildQuickTransfers(bool isDark) {
-    return Column(
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceAround,
-          children: List.generate(3, (i) => CircleAvatar(radius: 18, backgroundColor: isDark ? Colors.white10 : Colors.black.withOpacity(0.05), child: Icon(Icons.person, size: 18, color: isDark ? Colors.white54 : AppColors.lightTextSecondary))),
-        ),
-        const SizedBox(height: 16),
-        Container(
-          height: 48,
-          padding: const EdgeInsets.symmetric(horizontal: 14),
-          decoration: BoxDecoration(
-            color: isDark ? Colors.white.withOpacity(0.05) : Colors.black.withOpacity(0.03),
-            borderRadius: BorderRadius.circular(14),
-          ),
-          child: Row(
-            children: [
-              Expanded(child: TextField(decoration: InputDecoration(hintText: 'Amount', border: InputBorder.none, hintStyle: GoogleFonts.poppins(fontSize: 13, color: isDark ? Colors.white24 : AppColors.lightTextSecondary.withOpacity(0.5))))),
-              Icon(Icons.send_rounded, color: AppColors.primaryGreen, size: 18),
-            ],
-          ),
-        ),
-      ],
     );
   }
 }

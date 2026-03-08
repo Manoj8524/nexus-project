@@ -48,13 +48,13 @@ class _SignUpScreenState extends State<SignUpScreen> {
                           child: CircleAvatar(
                             radius: 28,
                             backgroundColor: AppColors.primaryGreen.withOpacity(0.1),
-                            child: const Icon(Icons.person_add_rounded, color: AppColors.primaryGreen, size: 28),
+                            child: const Icon(Icons.diamond_rounded, color: AppColors.primaryGreen, size: 28),
                           ),
                         ),
                         const SizedBox(height: 20),
                         Center(
                           child: Text(
-                            'Join Nexus',
+                            'Join Local Gems',
                             style: GoogleFonts.poppins(
                               fontSize: 22,
                               fontWeight: FontWeight.bold,
@@ -65,7 +65,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         const SizedBox(height: 4),
                         Center(
                           child: Text(
-                            'Start your financial journey today',
+                            'Discover the best local spots today',
                             style: GoogleFonts.poppins(
                               fontSize: 13,
                               color: AppColors.lightTextSecondary,

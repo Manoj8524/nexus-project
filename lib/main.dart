@@ -21,9 +21,19 @@ class MyApp extends StatelessWidget {
       valueListenable: themeNotifier,
       builder: (_, ThemeMode currentMode, __) {
         return MaterialApp(
-          title: 'Nexus Finance',
+          title: 'Local Gems',
           debugShowCheckedModeBanner: false,
           themeMode: currentMode,
+          builder: (context, child) {
+            final double width = MediaQuery.of(context).size.width;
+            final double scale = width < 400 ? 0.8 : (width < 600 ? 0.9 : 1.0);
+            return MediaQuery(
+              data: MediaQuery.of(context).copyWith(
+                textScaler: TextScaler.linear(scale),
+              ),
+              child: child!,
+            );
+          },
           // Dark Theme Configuration
           darkTheme: ThemeData(
             brightness: Brightness.dark,
